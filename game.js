@@ -1,6 +1,6 @@
 'use strict'
 const $=id=>document.getElementById(id), screenEl=$('screen'), popup=$('popup')
-const titles=['Sítio da Raquel','Coreto da Cidade','Praça das Flores','Feira do Centro','Loja de Brinquedos']
+const titles=['Casa da vovó Leni','Sesc arsenal','Orla do Porto','Feirinha do Coophema','Shopping']
 const levels={facil:'Fácil',medio:'Médio',dificil:'Difícil'}
 let level='medio'
 try{const current=localStorage.getItem('bibinoculos.level');if(Object.hasOwn(levels,current))level=current}catch{}
@@ -326,7 +326,7 @@ function act(a){
  if(a.startsWith('confirm'))apply(+a.slice(7))
  if(a.startsWith('badge')){const i=+a.slice(5);if(i===4)return win();modal(titles[i],'<p>Missão concluída!</p>'+rewards(i)+'<p>'+effects[i]+'</p>',button('VOLTAR','close'),'close')}
  if(a==='win')win()
- if(a==='again'){const back=game?.phase==='paused'?'resume':'close';modal('Nova aventura?','<p>O mapa vai recomeçar no Sítio da Raquel, sem as insígnias e os poderes desta aventura.</p>',button('RECOMEÇAR','reset')+button('Cancelar',back,'secondary'),back)}
+ if(a==='again'){const back=game?.phase==='paused'?'resume':'close';modal('Nova aventura?','<p>O mapa vai recomeçar na '+titles[0]+', sem as insígnias e os poderes desta aventura.</p>',button('RECOMEÇAR','reset')+button('Cancelar',back,'secondary'),back)}
  if(a==='reset'){state.done=0;state.result=null;state.bonus=0;state.used=[];save();map()}
 }
 document.addEventListener('click',e=>{
