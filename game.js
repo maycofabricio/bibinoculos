@@ -1,6 +1,55 @@
 'use strict'
 const $=id=>document.getElementById(id), screenEl=$('screen'), popup=$('popup')
 const titles=['Casa da vovó Leni','Sesc arsenal','Orla do Porto','Feirinha do Coophema','Shopping']
+// Os mesmos desenhos aparecem no mapa e na apresentação da missão.
+const landmarks=[
+ // Casa com telhado de telha, chaminé e coração
+ `<rect x="67" y="17" width="14" height="31" rx="3" fill="#c36152"/>
+ <path fill="#ffe3a0" d="M16 43 50 15 84 43V87H16Z"/>
+ <path fill="#ff6557" d="M5 43 46 8Q50 5 54 8L95 43 88 52 50 22 12 52Z"/>
+ <path fill="#16bdb3" d="M26 87V62a11 11 0 0 1 22 0v25Z"/>
+ <circle cx="41" cy="71" r="2.7" fill="#fff099" stroke="none"/>
+ <rect x="57" y="51" width="19" height="19" rx="3" fill="#73ddff"/>
+ <path d="M66.5 52v17M58 61h17" stroke-width="2.5"/>
+ <path fill="#f33c63" stroke="none" d="M50 47C27 34 46 28 50 36 55 28 73 34 50 47"/>
+ <path fill="#77cd54" d="M10 88Q4 75 16 76 20 65 29 78V88ZM58 88Q52 75 66 77 75 65 80 76 93 74 90 88Z"/>`,
+ // Fachada amarela com frontão e arcos do Sesc Arsenal
+ `<path fill="#f6ae21" d="M5 39H95V82H5Z"/>
+ <path fill="#fff3ce" d="M3 34H97V43H3ZM2 82H98V89H2Z"/>
+ <path fill="#ffc539" d="M28 33H72V82H28Z"/>
+ <path fill="#fff1bd" d="M21 36 50 11 79 36Z"/>
+ <circle cx="50" cy="26" r="4" fill="#357ea5" stroke-width="2.5"/>
+ <path fill="#216986" d="M39 81V59a11 11 0 0 1 22 0v22ZM12 72V57a5 5 0 0 1 10 0v15ZM78 72V57a5 5 0 0 1 10 0v15Z"/>
+ <path d="M50 60V80M40 60H60" stroke-width="2.5"/>
+ <path stroke="#fff2d0" d="M32 41V78M68 41V78"/>`,
+ // Barco na orla ao pôr do sol
+ `<circle fill="#ffbc24" cx="75" cy="26" r="15"/>
+ <path d="M46 8V66" stroke-width="5"/>
+ <path fill="#ff605c" d="M39 14 8 56H39Z"/>
+ <path fill="#fff9da" d="M53 21 80 56H53Z"/>
+ <path fill="#15b9c4" d="M64 38 76 53H64Z" stroke="none"/>
+ <path fill="#ac5545" d="M5 64H95L79 82H21Z"/>
+ <path d="M17 70H81" stroke="#ffc458" stroke-width="4"/>
+ <path fill="#37c9f6" d="M4 81Q15 91 27 79 39 91 50 79 62 91 73 79 85 91 96 81Q92 95 74 91 60 97 50 91 35 97 26 91 9 95 4 81Z"/>`,
+ // Barraca de frutas
+ `<path fill="#f7aa58" d="M13 32H21V78H13ZM79 32H87V78H79Z"/>
+ <path fill="#ff5465" d="M4 33 18 11H82L96 33V38Q87 54 77 38 68 54 59 38 50 54 41 38 32 54 23 38 13 54 4 38Z"/>
+ <path fill="#fff5d8" stroke-width="2.5" d="M23 38 31 12H44L41 38Q32 54 23 38ZM59 38 56 12H69L77 38Q68 54 59 38Z"/>
+ <path d="M6 33H94" stroke-width="2.5"/>
+ <circle cx="32" cy="61" r="10" fill="#ef4562"/><circle cx="50" cy="58" r="11" fill="#92d434"/><circle cx="68" cy="61" r="10" fill="#ff9b13"/>
+ <rect x="14" y="70" width="72" height="20" rx="3" fill="#02b4a7"/>
+ <rect x="8" y="65" width="84" height="9" rx="3" fill="#ffcb54"/>
+ <path d="M27 81H73" stroke="#8cf4ce"/>`,
+ // Sacolas de compras
+ `<path fill="none" stroke-width="6" d="M20 39V23a14 14 0 0 1 28 0v16"/>
+ <path fill="#9859ed" d="M11 30H61L68 84H5Z"/>
+ <path d="M20 37V31M48 37V31" stroke-width="5"/>
+ <path fill="#fff3aa" stroke="none" d="m29 44 4 9 10 2-8 7 2 10-8-5-9 5 2-10-8-7 11-2Z"/>
+ <g transform="rotate(8 69 68)"><path fill="none" stroke-width="6" d="M56 54V42a12 12 0 0 1 24 0v12"/>
+ <path fill="#ff527d" d="M47 48H88L94 90H41Z"/>
+ <path d="M56 56Q68 78 80 56" fill="none" stroke="#fff8e6" stroke-width="5"/></g>`
+].map(body=>'data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" stroke="#482944" stroke-width="3.7" stroke-linejoin="round" stroke-linecap="round">'+body+'</svg>'))
+const landmark=(i,cls='')=>'<img class="'+cls+'" src="'+landmarks[i]+'" alt="'+titles[i]+'"'+(i>=state.done?' style="filter:brightness(0)"':'')+'>'
 const levels={facil:'Fácil',medio:'Médio',dificil:'Difícil'}
 let level='medio'
 try{const current=localStorage.getItem('bibinoculos.level');if(Object.hasOwn(levels,current))level=current}catch{}
@@ -127,7 +176,7 @@ function map(){
  prepare(state.done)
  const stops=titles.map((title,i)=>{
  const done=i<state.done,here=i===state.done
- return '<button style="--x:'+(10+20*i)+'%;--y:'+(i%2?34:72)+'%;--mx:'+(i%2?73:27)+'%;--my:'+(14+i*18)+'%;--side:'+(i%2?5:95)+'%" class="stop '+(here?'current':done?'done':'')+'" '+(here?'data-action="mission"':done?'data-action="badge'+i+'"':'disabled')+' aria-label="'+title+(here?', jogar':done?', concluída':', bloqueada')+'">'+(here?bibi('marker'):'')+'<div class="pin">'+img(asset[4+i])+'<i>'+(done?'✓':i+1)+'</i></div><span>'+title+'</span></button>'
+ return '<button style="--x:'+(10+20*i)+'%;--y:'+(i%2?34:72)+'%;--mx:'+(i%2?73:27)+'%;--my:'+(14+i*18)+'%;--side:'+(i%2?5:95)+'%" class="stop '+(here?'current':done?'done':'')+'" '+(here?'data-action="mission"':done?'data-action="badge'+i+'"':'disabled')+' aria-label="'+title+(here?', jogar':done?', concluída':', bloqueada')+'">'+(here?bibi('marker'):'')+'<div class="pin">'+landmark(i)+'<i>'+(done?'✓':i+1)+'</i></div><span>'+title+'</span></button>'
  }).join('')
  show('map',button(icon('home')+' Menu','home','pill home','Menu')+nav()+'<h2>Mapa da Raquel<small>'+levels[level]+'</small></h2><div class="route">'+trail('M10 72 C19 72 20 34 30 34 S40 72 50 72 S60 34 70 34 S80 72 90 72')+trail('M27 14 C90 14 90 32 73 32 S8 35 27 50 S93 55 73 68 S7 69 27 86','mobile')+stops+'</div>'+collection()+(state.done===5?button('Ver vitória','win'):''))
 }
@@ -140,7 +189,7 @@ function timeAward(i){
 function mission(){
  const i=state.done
  if(i>=5)return win()
- modal(titles[i],img(asset[4+i],'big')+'<p>'+levels[level]+' · Fase '+(i+1)+' de 5</p>'+timeAward(i)+'<p>Encontre '+target()+' pares em '+clock(totalTime(i))+'. Toque na figura em comum em qualquer uma das lentes. Você tem '+heartsFor(i)+' corações.</p>',button('COMEÇAR','start')+button('Voltar ao mapa','map','secondary'),'map')
+ modal(titles[i],landmark(i,'big')+'<p>'+levels[level]+' · Fase '+(i+1)+' de 5</p>'+timeAward(i)+'<p>Encontre '+target()+' pares em '+clock(totalTime(i))+'. Toque na figura em comum em qualquer uma das lentes. Você tem '+heartsFor(i)+' corações.</p>',button('COMEÇAR','start')+button('Voltar ao mapa','map','secondary'),'map')
 }
 function shuffle(a){
  for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}
