@@ -1,8 +1,8 @@
-# Bibinóculos
+# Bibinóculos da Raquel!
 
 [Jogar no GitHub Pages](https://maycofabricio.github.io/bibinoculos/)
 
-Ajude a Bibi a encontrar a figura em comum nas duas lentes. O jogo tem cinco fases, poderes, insígnias dos sentidos e um ranking compartilhado. Funciona com mouse e toque.
+Ajude a Raquel a encontrar a figura em comum nas duas lentes. O jogo tem cinco fases, poderes, insígnias dos sentidos e um ranking por dificuldade. Funciona com mouse e toque.
 
 ## Como executar
 

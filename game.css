@@ -179,3 +179,48 @@ dialog::backdrop{background:#1e17469c;backdrop-filter:blur(7px)}dialog h2{font-s
  .map nav,.cover nav,.win nav{gap:6px}.map .listen{width:42px;font-size:0;left:calc(3.4% + 98px);height:42px}.map .listen:before{content:'♫';font-size:1.1rem}
  .win .jump{height:19svh}.winLinks{gap:7px}.winLinks button{padding:10px;font-size:.89rem}
 }
+
+.cover h1 em{display:block;font-size:.58em;color:#ffdc47;letter-spacing:-.035em;font-style:normal;line-height:1.04;-webkit-text-stroke:.12em var(--ink);paint-order:stroke fill}
+.hero{top:0}
+.hero p{margin:1.1em auto .6em;font-size:clamp(1rem,1.65vw,1.7rem)}
+.selector{margin:0 auto 1.2em;display:grid;justify-items:center;gap:10px}
+.selector small{font-size:1rem;background:#fffdf4e8;border-radius:24px;padding:4px 14px}
+.levels{display:flex;padding:4px;background:#fffdf4;box-shadow:0 4px var(--ink);border:3px solid var(--ink);border-radius:50px;gap:3px;max-width:96vw}
+.levels button{padding:.45em 1em;border-radius:35px;font-size:clamp(.95rem,1.6vw,1.35rem);line-height:1.16;flex:1;min-height:40px}
+.levels button[aria-pressed=true]{color:#fff;background:#6041ae;box-shadow:inset 0 -3px #402688}
+dialog .levels{margin:16px auto;font-size:1rem}
+dialog .levels button{padding:6px;font-size:1rem}
+.map h2 small{display:block;color:#ffdd48;font-size:.48em;line-height:1.2}
+@keyframes spinLens{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+.game.dificil .card{animation:spinLens 20s linear infinite!important;transform-origin:center}
+.game.dificil .card:nth-child(2){animation-direction:reverse!important}
+.game.dificil .still .card,.game.dificil:has(.cheer) .card{animation-play-state:paused!important}
+@media(orientation:portrait){
+ .game{background:linear-gradient(#a5ddf3,#e1f4f9 52%,#9fdacc)}
+ .game:before,.game .board:before{display:none}
+ .game .board{flex-direction:column;gap:22px;margin:4px auto}
+ .game .card{border:4px solid var(--ink);box-shadow:0 5px #157c82,0 8px var(--ink),inset 0 0 0 5px #69dacc}
+ .game{--lens:min(86vw,calc((100svh - 228px)/2))}
+ .game .stats{margin:7px auto}
+ .game .actions{margin:10px auto 0}
+ .hero p{margin:.95em auto .35em}
+ .cover .bibi,.cover:has(.menuChoices) .bibi{width:min(61vw,calc((100svh - 430px)*.77));min-width:122px}
+ .cover .selector{margin:0 auto 4px;gap:7px}
+ .selector small{font-size:.91rem}
+ .cover{gap:6px;padding:68px 0 20px}
+ .cover h1{font-size:min(16vw,9svh)}
+ .cover:has(.menuChoices) .bibi{width:min(59vw,calc((100svh - 468px)*.77))}
+}
+@media(orientation:portrait) and (min-width:781px){
+ .cover{flex-direction:column}.hero{display:contents}.cover .bibi{order:2;margin:0}.cover .go,.cover .menuChoices{order:3}
+ .game{--lens:min(75vw,calc((100svh - 265px)/2))}
+}
+@media(orientation:landscape) and (max-height:650px){
+ .cover{padding:1% 4%}.cover h1{font-size:min(8vw,13vh)}.hero p{margin:.7em auto .4em;font-size:.95rem}
+ .selector{gap:6px;margin-bottom:5px}.selector small{font-size:.8rem;padding:2px 10px}
+ .levels button{min-height:30px;padding:4px 12px;font-size:.9rem}
+ .hero .go{font-size:1.05rem;padding:8px 24px 12px}
+ .hero .menuChoices{display:flex;justify-content:center;align-items:center;gap:6px}
+ .hero .menuChoices button{font-size:.79rem;padding:9px 12px;margin:0}
+ .cover .bibi{margin-top:12vh}
+}
