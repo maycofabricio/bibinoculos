@@ -192,7 +192,7 @@ dialog .levels{margin:16px auto;font-size:1rem}
 dialog .levels button{padding:6px;font-size:1rem}
 .map h2 small{display:block;color:#ffdd48;font-size:.48em;line-height:1.2}
 @keyframes spinLens{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
-.game.dificil .card{animation:spinLens 20s linear infinite!important;transform-origin:center}
+.game.dificil .card{animation:spinLens var(--spin-duration,60s) linear infinite!important;transform-origin:center}
 .game.dificil .card:nth-child(2){animation-direction:reverse!important}
 .game.dificil .still .card,.game.dificil:has(.cheer) .card{animation-play-state:paused!important}
 @media(orientation:portrait){

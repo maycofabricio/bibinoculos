@@ -6,6 +6,7 @@ let level='medio'
 try{const current=localStorage.getItem('bibinoculos.level');if(Object.hasOwn(levels,current))level=current}catch{}
 const target=()=>level==='facil'?10:12
 const baseTime=i=>(90-i*10)*(level==='facil'?2:1)
+const spinSeconds=[60,40,28,20,14]
 const levelInfo=()=>level==='facil'?'10 pares · tempo em dobro':level==='medio'?'12 pares · tempo normal':'12 pares · lentes giratórias'
 const levelButtons=(active,prefix)=>'<div class="levels" role="group" aria-label="Dificuldade">'+Object.entries(levels).map(([id,name])=>'<button aria-pressed="'+(active===id)+'" data-action="'+prefix+id+'">'+name+'</button>').join('')+'</div>'
 const levelPicker=()=>'<div class="selector">'+levelButtons(level,'level-')+'<small>'+levelInfo()+'</small></div>'
@@ -159,6 +160,7 @@ function start(){
  show('game','<div class="bar"><div class="row">'+button(icon('pause'),'pause','round','Pausar')+'<h2>'+titles[i]+'</h2></div><div class="row">'+audioButton()+'<div class="hearts pill" id="hearts"></div></div></div><div class="stats pill">'+img(asset[10])+'<span id="time"></span><b></b>'+img(asset[12])+'<span id="score"></span></div><div class="board" id="board"></div><div class="actions" id="powers"></div>')
  const pool=groups[i].map((_,j)=>j)
  screenEl.className='game '+level
+ if(level==='dificil')$('board').style.setProperty('--spin-duration',spinSeconds[i]+'s')
  game={i,pool,answers:shuffle(pool.slice()).slice(0,target()),score:0,goal:target(),last:[-1,-1],life:heartsFor(i),max:heartsFor(i),ms:totalTime(i)*1000,phase:'ready',block:0}
  sound([440,660]);draw()
 }
