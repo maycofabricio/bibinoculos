@@ -142,7 +142,7 @@ function sound(notes,fail=false){
 }
 const tracks={}
 if(typeof Audio!=='undefined'){
- for(const [name,file] of Object.entries({cover:'capa',map:'mapa',horn:'bibi',win:'vitoria'})){
+ for(const [name,file] of Object.entries({cover:'rasqueado',map:'mapa',horn:'bibi',win:'vitoria'})){
   const track=tracks[name]=new Audio(file+'.mp3')
   track.preload=name==='cover'?'auto':'metadata'
   track.loop=name==='cover'||name==='map'
