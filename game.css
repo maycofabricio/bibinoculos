@@ -226,11 +226,14 @@ dialog .levels button{padding:6px;font-size:1rem}
 }
 .collection .sense{min-width:0;text-align:center;line-height:1.06}
 @media(max-width:600px){
- .collection{display:grid;grid-template-columns:repeat(5,1fr);width:97vw;align-items:start;gap:2px;padding-inline:4px}
+ .collection{padding-inline:4px}
  .collection .sense{font-size:clamp(10px,3.15vw,15px)}
 }
-.collection{display:grid;grid-template-columns:repeat(5,auto);row-gap:6px;align-items:start}
+.collection{display:grid;width:min(97vw,418px);grid-template-columns:repeat(5,minmax(0,1fr));gap:6px 4px;align-items:start}
+.collection .sense{grid-template-columns:minmax(0,1fr)}
+.collection .medal{max-width:50px;max-height:50px}
+.collection .sense>span:last-child{text-wrap:balance}
 #gift-title{grid-column:1/-1;text-align:center;font-size:clamp(.9rem,2vw,1.15rem);margin:0;line-height:1.15}
-@media(max-width:600px){.collection{grid-template-columns:repeat(5,1fr)}}
+
 @media(orientation:portrait){.map .route{height:calc(100svh - 252px)}}
 @media(orientation:landscape) and (max-height:550px){.map .route{height:52svh;min-height:188px}.map .collection{padding-block:4px}}
