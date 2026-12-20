@@ -69,9 +69,44 @@ const icon=n=>'<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+paths[n]+'
 const img=(a,cls='')=>'<img class="'+cls+'" src="'+window.figuras[a[0].replaceAll(' ','_')]+'" alt="'+a[1]+'">'
 const bibi=cls=>'<img class="'+cls+'" src="bibi.svg" alt="Raquel de ovelhinha com seu binóculo">'
 const button=(label,action,cls='go',alt='')=>'<button class="'+cls+'" data-action="'+action+'" '+(alt?'aria-label="'+alt+'"':'')+'>'+label+'</button>'
-const senses=[['Eye','Visão'],['Ear','Audição'],['Nose','Olfato'],['Mouth','Paladar'],['Hand','Tato']]
-const medal=i=>'<span class="medal '+(i>=state.done?'empty':'')+'">'+img(senses[i])+'</span>'
-const collection=()=>'<div class="collection" role="group" aria-label="Insígnias dos sentidos">'+senses.map((sense,i)=>'<div class="sense">'+medal(i)+'<span>'+sense[1]+'</span></div>').join('')+'</div>'
+const senses=['Visão','Audição','Olfato','Paladar','Tato']
+const badges=['Presília','Viola de cocho','Sorvete','Pastel','Boneca']
+const badgeArt=[
+ `<g transform="rotate(-36 50 50)">
+ <path d="M22 31Q49 29 91 43Q102 51 91 60Q49 73 22 71C-4 70-4 32 22 31Z" fill="#fc4882"/>
+ <path d="M23 42L83 51 23 60Q9 51 23 42Z" fill="#fff2be"/>
+ <path d="M22 51H68" stroke="#842450"/>
+ <path d="M31 33C14 6-3 30 15 42C-2 58 28 67 30 48C47 68 63 41 44 37C56 17 34 12 31 33Z" fill="#b186ff"/>
+ <circle cx="30" cy="39" r="10" fill="#fff36c"/></g>`,
+ `<g transform="rotate(39 50 50)">
+ <path d="M40 3H60V33Q76 35 72 53C67 60 82 64 79 81C75 105 25 105 21 81C18 64 33 60 28 53Q24 35 40 33Z" fill="#d17734"/>
+ <path d="M42 34H58Q72 39 67 53C63 65 80 66 72 83C66 95 34 95 28 83C20 66 37 65 33 53Q28 39 42 34Z" stroke="none" fill="#ffbf60"/>
+ <path d="M40 8H33M40 17H33M60 6H67M60 14H67M60 22H67M39 78H61M41 25H59M41 32H59" stroke-width="5"/>
+ <path d="M44 8V78M47 13V78M50 6V78M53 13V78M56 8V78" stroke="#77391c" stroke-width="1.6"/></g>`,
+ `<path d="M24 46 50 97 76 46Z" fill="#e3933b"/>
+ <path d="M37 55 59 75M63 55 42 75" stroke="#ffdb94"/>
+ <path d="M19 42C17 7 83 7 81 42C98 51 79 70 69 56Q62 54 61 65C58 78 43 75 44 62Q44 54 35 58C15 68 5 48 19 42Z" fill="#ff82b0"/>
+ <path d="M30 37Q35 26 45 26" stroke="#ffe6ea" stroke-width="7"/>
+ <circle cx="53" cy="15" r="11" fill="#e7264b"/><path d="M54 9Q57 1 67 2" stroke="#2e8057"/>
+ <path d="M56 34l6 4M39 46l5-4M70 46l4-4" stroke="#91356d"/>`,
+ `<g transform="rotate(-34 50 50)">
+ <rect x="5" y="18" width="90" height="64" rx="7" fill="#ffb32e"/>
+ <rect x="11" y="24" width="78" height="52" rx="5" fill="none" stroke="#ae5123" stroke-dasharray="2 7" stroke-linecap="butt" stroke-width="6"/>
+ <rect x="17" y="30" width="66" height="40" rx="13" fill="#ffdf67" stroke="none"/>
+ <path d="M25 45Q26 37 37 37H57" stroke="#fff7c4" stroke-width="6" fill="none"/>
+ <path d="M36 56h2M62 47h2M54 61h2M72 55h2" stroke="#e79234" stroke-width="6"/></g>`,
+ `<path d="M36 76 30 94M64 76 70 94M37 53 14 68M63 53 86 68" stroke-width="15"/>
+ <path d="M36 76 31 89M64 76 69 89M37 53 14 68M63 53 86 68" stroke="#ffbb82" stroke-width="8"/>
+ <path d="M37 48 21 80Q50 92 79 80L63 48Z" fill="#f34580"/>
+ <path d="M33 74Q50 80 67 74" stroke="#ffe7ef" fill="none"/>
+ <circle cx="14" cy="26" r="12" fill="#733822"/><circle cx="86" cy="26" r="12" fill="#733822"/>
+ <ellipse cx="50" cy="31" rx="30" ry="27" fill="#ffc692"/>
+ <path d="M20 30C14-4 86-7 80 31Q58 26 48 14Q38 26 20 30Z" fill="#743721"/>
+ <path d="M38 34v3M62 34v3" stroke-width="7"/><path d="M45 45Q50 50 55 45" fill="none" stroke-width="3"/>
+ <path d="M70 9Q90-6 83 18L68 13Q54 27 56 4Z" fill="#4fded5" stroke-width="3"/>`
+].map(body=>'data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" stroke="#522639" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">'+body+'</svg>'))
+const medal=i=>'<span class="medal '+(i>=state.done?'empty':'')+'" title="'+badges[i]+' · '+senses[i]+'"><img src="'+badgeArt[i]+'" alt="'+badges[i]+'"></span>'
+const collection=()=>'<div class="collection" role="group" aria-labelledby="gift-title"><h3 id="gift-title">Presentes que Raquel já ganhou</h3>'+badges.map((name,i)=>'<div class="sense">'+medal(i)+'<span>'+name+'</span></div>').join('')+'</div>'
 const power=i=>img(asset[symbols[i]])+powers[i]
 let key,state,mode='',game,ctx,cancelAction,delay
 const sessions={}
@@ -196,7 +231,7 @@ const clues=[
 function mission(){
  const i=state.done
  if(i>=5)return win()
- modal(titles[i],landmark(i,'big')+'<p>'+levels[level]+' · Fase '+(i+1)+' de 5</p><p><b>'+senses[i][1]+'</b> · '+clues[i]+'</p>'+timeAward(i)+'<p>Encontre '+target()+' pares em '+clock(totalTime(i))+'. Toque na figura em comum em qualquer uma das lentes. Você tem '+heartsFor(i)+' corações.</p>',button('COMEÇAR','start')+button('Voltar ao mapa','map','secondary'),'map')
+ modal(titles[i],landmark(i,'big')+'<p>'+levels[level]+' · Fase '+(i+1)+' de 5</p><p><b>'+senses[i]+'</b> · '+clues[i]+'</p>'+timeAward(i)+'<p>Encontre '+target()+' pares em '+clock(totalTime(i))+'. Toque na figura em comum em qualquer uma das lentes. Você tem '+heartsFor(i)+' corações.</p>',button('COMEÇAR','start')+button('Voltar ao mapa','map','secondary'),'map')
 }
 function shuffle(a){
  for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}
@@ -289,7 +324,7 @@ function apply(n){
  hud();if(g.score>=g.goal)finish(true);else resume()
 }
 function rewards(i){
- return '<div class="reward"><div class="prize">'+medal(i)+senses[i][1]+'</div><div class="prize"><div class="power">'+power(i)+'</div>'+(state.used.includes(i)?'Já usado':'Poder disponível')+'</div></div>'
+ return '<div class="reward"><div class="prize">'+medal(i)+badges[i]+'</div><div class="prize"><div class="power">'+power(i)+'</div>'+(state.used.includes(i)?'Já usado':'Poder disponível')+'</div></div>'
 }
 function finish(won,reason){
  const g=game;g.phase='ended';$('board').className='board still'
@@ -356,7 +391,7 @@ async function ranking(page=1,selected=level){
 }
 
 function win(){
- show('win',confetti()+'<nav>'+trophy()+audioButton()+'</nav><h2>Parabéns, você venceu!</h2>'+jump+'<p>Você ganhou a insígnia do Tato e completou os cinco sentidos!</p>'+collection()+'<section id="result">'+scorePanel()+'</section><div class="winLinks">'+button('JOGAR DE NOVO','again')+button('Ver mapa completo','map','pill')+'</div>')
+ show('win',confetti()+'<nav>'+trophy()+audioButton()+'</nav><h2>Parabéns, você venceu!</h2>'+jump+'<p>Você ganhou a insígnia Boneca e completou os cinco sentidos!</p>'+collection()+'<section id="result">'+scorePanel()+'</section><div class="winLinks">'+button('JOGAR DE NOVO','again')+button('Ver mapa completo','map','pill')+'</div>')
 }
 function act(a){
  if(popup.open)popup.close()
