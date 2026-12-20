@@ -186,10 +186,17 @@ function timeAward(i){
  if(!state.bonus)return ''
  return '<div class="timeAward"><strong>+'+state.bonus+(state.bonus===1?' segundo extra':' segundos extras')+'</strong><span>'+clock(baseTime(i))+' + '+clock(state.bonus)+' = '+clock(totalTime(i))+'</span></div>'
 }
+const clues=[
+ 'Que detalhes você vê nos objetos da casa da vovó?',
+ 'Imagine os sons do palco e do pátio do Sesc.',
+ 'Imagine os cheiros do rio, das plantas e das barracas da orla.',
+ 'Que sabores você provaria na feirinha?',
+ 'O que parece macio, áspero ou liso nas lojas?'
+]
 function mission(){
  const i=state.done
  if(i>=5)return win()
- modal(titles[i],landmark(i,'big')+'<p>'+levels[level]+' · Fase '+(i+1)+' de 5</p>'+timeAward(i)+'<p>Encontre '+target()+' pares em '+clock(totalTime(i))+'. Toque na figura em comum em qualquer uma das lentes. Você tem '+heartsFor(i)+' corações.</p>',button('COMEÇAR','start')+button('Voltar ao mapa','map','secondary'),'map')
+ modal(titles[i],landmark(i,'big')+'<p>'+levels[level]+' · Fase '+(i+1)+' de 5</p><p><b>'+senses[i][1]+'</b> · '+clues[i]+'</p>'+timeAward(i)+'<p>Encontre '+target()+' pares em '+clock(totalTime(i))+'. Toque na figura em comum em qualquer uma das lentes. Você tem '+heartsFor(i)+' corações.</p>',button('COMEÇAR','start')+button('Voltar ao mapa','map','secondary'),'map')
 }
 function shuffle(a){
  for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}
