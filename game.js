@@ -234,18 +234,6 @@ function mission(){
  if(i>=5)return win()
  modal(titles[i],landmark(i,'big')+'<p>'+levels[level]+' · Fase '+(i+1)+' de 5</p><p><b>'+senses[i]+'</b> · '+clues[i]+'</p>'+timeAward(i)+'<p>Encontre '+target()+' pares em '+clock(totalTime(i))+'. Toque na figura em comum em qualquer uma das lentes. Você tem '+heartsFor(i)+' corações.</p>',button('COMEÇAR','start')+button('Voltar ao mapa','map','secondary'),'map')
 }
-function shuffle(a){
- for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}
- return a
-}
-function pair(g){
- const answer=g.answers[g.score],ids=shuffle(g.pool.filter(item=>item!==answer))
- return [ids.slice(0,7),ids.slice(7,14)].map((a,k)=>{
- const prev=g.last[k];let slot=Math.floor(Math.random()*(prev<0?8:7))
- if(prev>=0&&slot>=prev)slot++
- g.last[k]=slot;a.splice(slot,0,answer);return a
- })
-}
 function start(){
  const i=state.done
  if(i>=5)return win()
