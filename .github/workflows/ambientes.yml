@@ -1,0 +1,64 @@
+name: Publicar Bibinóculos
+on:
+  push:
+    branches: [main, hml, dev]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: bibinoculos-pages
+  cancel-in-progress: false
+jobs:
+  pages:
+    runs-on: ubuntu-latest
+    environment:
+      name: ${{ github.ref_name }}
+      url: https://maycofabricio.github.io/bibinoculos/${{ github.ref_name == 'main' && './' || github.ref_name }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Montar versões independentes
+        run: |
+          set -euo pipefail
+          for env in main hml dev; do
+            ref=origin/$env
+            dir=public/$env
+            if [ "$env" = main ]; then dir=public; fi
+            if ! git rev-parse --verify "$ref" >/dev/null 2>&1; then continue; fi
+            mkdir -p "$dir"
+            git archive "$ref" | tar -x -C "$dir" --exclude=.github --exclude=dev --exclude=hml
+            git rev-parse "$ref" > "$dir/version.txt"
+            test -s "$dir/index.html"
+            if [ "$env" = main ]; then continue; fi
+            sed -i "s/<title>/<meta name='robots' content='noindex'><meta http-equiv='Content-Security-Policy' content=\"connect-src 'self'\"><title>[$env] /;s|<body>|<body><small style='position:fixed;bottom:0;left:0;background:#312050;color:white;padding:3px 8px;pointer-events:none;z-index:9999'>$env</small>|" "$dir/index.html"
+            sed -i "s/'bibinoculos[.]/'bibinoculos.$env./g;s/await fetch(/await testRanking(/g;s/Ranking da Raquel/Ranking local · $env/g;s/visíveis no ranking do jogo/salvos apenas neste navegador/g" "$dir/game.js"
+            echo "const testPrefix = 'bibinoculos.$env.ranking.'" >> "$dir/game.js"
+            cat >> "$dir/game.js" <<'JS'
+          function testRanking(url, options) {
+            const params = new URL(url).searchParams
+            const key = testPrefix + params.get('level')
+            const rows = JSON.parse(localStorage.getItem(key) || '[]')
+            if (options.method === 'POST') {
+              const {name,run,seconds} = JSON.parse(options.body)
+              const row = {nickname:name,id:run,seconds}
+              if (!rows.some(r => r.id === run)) rows.push(row)
+              rows.sort((a,b) => b.seconds - a.seconds)
+              localStorage.setItem(key, JSON.stringify(rows))
+              return Response.json(row)
+            }
+            const start = (Number(params.get('page') || 1)-1)*10
+            return Response.json({total:rows.length,rows:rows.slice(start,start+10).map((r,i)=>({...r,place:start+i+1}))})
+          }
+          JS
+            node --check "$dir/game.js"
+          done
+          test -f public/index.html
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: public
+      - uses: actions/deploy-pages@v4
