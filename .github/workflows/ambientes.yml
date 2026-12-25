@@ -2,16 +2,37 @@ name: Publicar Bibinóculos
 on:
   push:
     branches: [main, hml, dev]
+  pull_request:
+    branches: [dev, hml, main]
   workflow_dispatch:
 permissions:
   contents: read
-  pages: write
-  id-token: write
 concurrency:
-  group: bibinoculos-pages
+  group: ${{ github.event_name == 'pull_request' && format('pr-{0}', github.event.number) || 'bibinoculos-pages' }}
   cancel-in-progress: false
 jobs:
+  qualidade:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Verificar scripts e testar lentes
+        run: |
+          node --check game.js
+          node --check lentes.js
+          node --test lentes.test.cjs
   pages:
+    needs: qualidade
+    if: github.event_name != 'pull_request' && contains(fromJSON('["dev","hml","main"]'), github.ref_name)
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
     runs-on: ubuntu-latest
     environment:
       name: ${{ github.ref_name }}
@@ -19,7 +40,6 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: main
           fetch-depth: 0
           persist-credentials: false
       - name: Montar versões independentes
@@ -27,11 +47,12 @@ jobs:
           set -euo pipefail
           for env in main hml dev; do
             ref=origin/$env
+            if [ "$env" = "$GITHUB_REF_NAME" ]; then ref=$GITHUB_SHA; fi
             dir=public/$env
             if [ "$env" = main ]; then dir=public; fi
             if ! git rev-parse --verify "$ref" >/dev/null 2>&1; then continue; fi
             mkdir -p "$dir"
-            git archive "$ref" | tar -x -C "$dir" --exclude=.github --exclude=dev --exclude=hml
+            git archive "$ref" | tar -x -C "$dir" --exclude=.github --exclude='*.test.cjs' --exclude=dev --exclude=hml
             git rev-parse "$ref" > "$dir/version.txt"
             test -s "$dir/index.html"
             if [ "$env" = main ]; then continue; fi
