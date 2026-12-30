@@ -51,7 +51,12 @@ const landmarks=[
 ].map(body=>'data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" stroke="#482944" stroke-width="3.7" stroke-linejoin="round" stroke-linecap="round">'+body+'</svg>'))
 const landmark=(i,cls='')=>'<img class="'+cls+'" src="'+landmarks[i]+'" alt="'+titles[i]+'"'+(i>=state.done?' style="filter:brightness(0)"':'')+'>'
 const levels={facil:'Fácil',medio:'Médio',dificil:'Difícil'}
-const progress=createProgress('bibinoculos.')
+const storagePrefix='bibinoculos.'
+const progress=createProgress(storagePrefix)
+// Descarta apelidos livres da simulação anterior apenas no ambiente DEV.
+if(storagePrefix==='bibinoculos' + '.dev.'){
+ try {for(const id of RankingDev.levels) localStorage.removeItem(storagePrefix+'ranking.'+id)} catch {}
+}
 let level=progress.current(levels)
 const target=()=>level==='facil'?10:12
 const baseTime=i=>(90-i*10)*(level==='facil'?2:1)
@@ -187,7 +192,7 @@ function start(){
  const pool=groups[i].map((_,j)=>j)
  screenEl.className='game '+level
  if(level==='dificil')$('board').style.setProperty('--spin-duration',spinSeconds[i]+'s')
- game={i,pool,answers:shuffle(pool.slice()).slice(0,target()),score:0,goal:target(),last:[-1,-1],life:heartsFor(i),max:heartsFor(i),ms:totalTime(i)*1000,phase:'ready',block:0}
+ game={i,pool,answers:shuffle(pool.slice()).slice(0,target()),score:0,goal:target(),last:[-1,-1],life:heartsFor(i),max:heartsFor(i),rounds:[],powers:[],ms:totalTime(i)*1000,phase:'ready',block:0}
  sound([440,660]);draw()
 }
 function hud(){
@@ -199,7 +204,9 @@ function hud(){
 }
 function draw(){
  const g=game
- const board=$('board'), lenses=pair(g).map((a,k)=>{
+ const cards=pair(g)
+ g.rounds.push({cards,taps:[]})
+ const board=$('board'), lenses=cards.map((a,k)=>{
  const offset=-100+25*k+Math.random()*16-8
  return a.map((id,j)=>{
  const angle=(j*360/7+offset)*Math.PI/180,r=j===7?0:31
@@ -226,6 +233,7 @@ function tick(){
 function choose(el){
  if(!tick()||performance.now()<game.block)return
  const g=game
+ g.rounds.at(-1).taps.push(+el.dataset.id)
  if(+el.dataset.id!==g.answers[g.score]){
  sound([210,115],true);g.life--;hud();el.classList.add('bad');g.block=performance.now()+265
  setTimeout(()=>el.classList.remove('bad'),265)
@@ -235,7 +243,7 @@ function choose(el){
  g.phase='feedback';sound([660,880,1100])
  document.querySelectorAll('[data-id="'+g.answers[g.score]+'"]').forEach(b=>b.classList.add('good'))
  g.score++;hud()
- const words=['Muito bem!','LACROU','Incrível!','VAI TOMANDO!','Boa!','DIVA DAS IMAGENS','Mandou bem!','ARRASOU VIADO!','Isso aí!','Arrasou!']
+ const words=['Muito bem!','LACROU','Incrível!','VAI TOMANDO!','Boa!','DIVA DAS IMAGENS','Mandou bem!','ARRASOU!','Isso aí!','Arrasou!']
  const cheer=document.createElement('div');cheer.className='cheer';cheer.textContent=words[(g.score-1+g.i*2)%words.length];screenEl.append(cheer)
  delay=setTimeout(()=>{cheer.remove();if(g.score>=g.goal)finish(true);else draw()},400)
 }
@@ -251,7 +259,7 @@ function pause(index){
 function available(n){return game&&n>=0&&n<game.i&&!state.used.includes(n)}
 function apply(n){
  const g=game;if(!available(n)||g.phase!=='paused')return
- state.used.push(n);save();sound([600,800])
+ g.powers.push(n);state.used.push(n);save();sound([600,800])
  if(n===0){document.querySelectorAll('[data-id="'+g.answers[g.score]+'"]').forEach(el=>el.classList.add('hint'))}
  if(n===1)g.ms+=10000
  if(n===2)g.goal=target()-2
@@ -266,6 +274,10 @@ function finish(won,reason){
  if(!won){
  sound([300,210,125],true)
  modal(reason,'<img class="cry" src="choro.webp" alt="Raquel chorando com o binóculo nas mãos"><p>Você encontrou '+g.score+' de '+g.goal+' pares. Vamos tentar outra vez?</p>',button('TENTAR DE NOVO','start')+button('Voltar ao mapa','map','secondary'),'map');return
+ }
+ if(!g.i)state.stages=[]
+ if(state.stages?.length===g.i){
+  state.stages.push({rounds:g.rounds.slice(0,g.score),powers:g.powers,left:Math.ceil(g.ms)})
  }
  state.done=g.i+1
  if(state.done===5)state.result={run:crypto.randomUUID(),seconds:Math.ceil(g.ms/1000)}
@@ -287,23 +299,29 @@ function scorePanel(){
  const score=state.result
  if(!score)return button('Ver ranking','ranking','pill')
  const title='<strong>'+levels[level]+' · Saldo final · '+clock(score.seconds)+'</strong>'
- if(score.id)return title+'<div>✓ '+safe(score.name)+' entrou no ranking!</div>'+button('Ver ranking','ranking','pill')
- return title+'<form id="entry"><label for="nick">Nome ou apelido</label><div><input id="nick" maxlength="24" autocomplete="nickname" required placeholder="Seu apelido"><button type="submit">Registrar</button></div><small>Seu nome e tempo ficarão visíveis no ranking do jogo.</small><div role="status" id="notice"></div></form>'
+ if(score.id)return title+'<div>✓ Partida registrada!</div>'+button('Ver ranking','ranking','pill')
+ if(state.stages?.length!==5)return title+'<small>Para entrar no ranking de testes, inicie uma nova aventura nesta versão.</small>'
+ const options=RankingDev.names.map(n=>'<option>'+n+'</option>').join('')
+ return title+'<form id="entry"><label for="nick">Escolha seu apelido</label><div><select id="nick" required><option value="">Apelido</option>'+options+'</select><button type="submit">Registrar</button></div><small>Opcional. '+RankingDev.notice+'</small><div role="status" id="notice"></div></form>'
 }
 document.addEventListener('submit',async e=>{
  if(e.target.id!=='entry')return
  e.preventDefault()
  const score=state.result,form=e.target,submit=form.querySelector('button'),notice=$('notice')
  if(!score||score.id||submit.disabled)return
- const name=$('nick').value.normalize('NFC').trim().replace(/\s+/gu,' ')
- if(!/^[-\p{L}\p{M}\p{N} ._'’]{1,24}$/u.test(name)||!/[\p{L}\p{N}]/u.test(name)){notice.textContent='Digite um nome com letras ou números, de até 24 caracteres.';return}
+ const name=$('nick').value
+ if(!RankingDev.names.includes(name))return
  submit.disabled=true;notice.textContent='Salvando…'
  try{
-  const res=await fetch('https://bibinoculos.sablepeach512.chatgpt.site/api/ranking?level='+level,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name,run:score.run,seconds:score.seconds})})
-  if(!res.ok)throw Error()
+  const res=await RankingDev.request(level,1,{name,run:score.run,seconds:score.seconds,stages:state.stages})
+  if(!res.ok){
+   submit.disabled=false
+   notice.textContent=({400:'Partida não validada. Comece uma nova aventura.',409:'Esta partida já foi registrada.',429:'Aguarde um minuto para tentar novamente.'})[res.status]||'Falha ao salvar. Tente novamente.'
+   return
+  }
   const row=await res.json()
   if(state.result!==score)return
-  score.id=row.id;score.name=row.nickname;save()
+  score.id=row.id;state.stages=[];save()
   if(mode==='win'){
    $('result').innerHTML=scorePanel()
    if(!popup.open)ranking()
@@ -316,7 +334,7 @@ async function ranking(page=1,selected=level){
  modal('Ranking da Raquel',levelButtons(selected,'tab-')+'<div id="ranking" aria-live="polite">Carregando…</div>',button('FECHAR','close','secondary'),'close')
  const panel=$('ranking')
  try{
-  const response=await fetch('https://bibinoculos.sablepeach512.chatgpt.site/api/ranking?level='+selected+'&page='+page,{cache:'no-store'})
+  const response=await RankingDev.request(selected,page)
   if(!response.ok)throw Error()
   const {rows,total}=await response.json()
   if(!total){panel.textContent='O primeiro lugar está livre! Termine as cinco fases e registre seu tempo.';return}
@@ -353,7 +371,7 @@ function act(a){
  if(a.startsWith('badge')){const i=+a.slice(5);if(i===4)return win();modal(titles[i],'<p>Missão concluída!</p>'+rewards(i)+'<p>'+effects[i]+'</p>',button('VOLTAR','close'),'close')}
  if(a==='win')win()
  if(a==='again'){const back=game?.phase==='paused'?'resume':'close';modal('Nova aventura?','<p>O mapa vai recomeçar na '+titles[0]+', sem as insígnias e os poderes desta aventura.</p>',button('RECOMEÇAR','reset')+button('Cancelar',back,'secondary'),back)}
- if(a==='reset'){state.done=0;state.result=null;state.bonus=0;state.used=[];save();map()}
+ if(a==='reset'){state.done=0;state.stages=[];state.result=null;state.bonus=0;state.used=[];save();map()}
 }
 document.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b||b.disabled){syncMusic();return}

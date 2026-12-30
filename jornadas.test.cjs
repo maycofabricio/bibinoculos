@@ -14,7 +14,7 @@ test('Partidas completas em telas de celular',async t=>{
         page.setDefaultTimeout(6000)
         const errors=[]
         page.on('pageerror',e=>errors.push(e.message))
-        await page.route('**/api/ranking**',route=>route.abort())
+        await page.route('https://**/api/ranking**',route=>route.abort())
         await page.clock.install()
         await page.goto(url,{waitUntil:'domcontentloaded'})
         const action=name=>page.locator('[data-action="'+name+'"]').first().tap()
@@ -89,6 +89,12 @@ test('Partidas completas em telas de celular',async t=>{
         }
         assert.equal(await page.evaluate(()=>mode),'win')
         assert.equal(await page.evaluate(()=>state.done),5)
+        const data=await page.evaluate(()=>({name:RankingDev.names[0],...state.result,stages:state.stages}))
+        assert.ok(require('./ranking-dev.js').valid(difficulty,data))
+        await page.locator('#nick').selectOption(data.name)
+        await page.locator('#entry button').tap()
+        await page.waitForFunction(()=>state.result.id && document.querySelector('#ranking table'))
+        assert.equal(await page.locator('#ranking tbody tr.mine td').nth(1).textContent(),data.name)
         assert.deepEqual(errors,[])
       })
     }
