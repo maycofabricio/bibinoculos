@@ -27,7 +27,7 @@ jobs:
           node --check lentes.js
           node --check audio.js
           node --check progresso.js
-          node --test lentes.test.cjs servicos.test.cjs
+          node --test lentes.test.cjs servicos.test.cjs seguranca.test.cjs
       - name: Validar jornadas em retrato e paisagem
         run: |
           set -euo pipefail
@@ -35,10 +35,11 @@ jobs:
           export NODE_PATH="$RUNNER_TEMP/bibi/node_modules"
           export CHROME_BIN="$(command -v google-chrome)"
           test -x "$CHROME_BIN"
-          python3 -m http.server 8181 --bind 127.0.0.1 > "$RUNNER_TEMP/http.log" 2>&1 &
+          export GAME_URL=http://127.0.0.1:8182/
+          node servidor-dev.cjs > "$RUNNER_TEMP/http.log" 2>&1 &
           server=$!
           trap 'kill "$server"' EXIT
-          curl --retry 5 --retry-connrefused -fsS http://127.0.0.1:8181/ -o /dev/null
+          curl --retry 5 --retry-connrefused -fsS "$GAME_URL" -o /dev/null
           node --test jornadas.test.cjs
   pages:
     needs: qualidade
@@ -66,11 +67,16 @@ jobs:
             if [ "$env" = main ]; then dir=public; fi
             if ! git rev-parse --verify "$ref" >/dev/null 2>&1; then continue; fi
             mkdir -p "$dir"
-            git archive "$ref" | tar -x -C "$dir" --exclude=.github --exclude='*.test.cjs' --exclude=dev --exclude=hml
+            git archive "$ref" | tar -x -C "$dir" --exclude=.github --exclude=servidor-dev.cjs --exclude='*.test.cjs' --exclude=dev --exclude=hml
             git rev-parse "$ref" > "$dir/version.txt"
             test -s "$dir/index.html"
             if [ "$env" = main ]; then continue; fi
             sed -i "s/<title>/<meta name='robots' content='noindex'><meta http-equiv='Content-Security-Policy' content=\"connect-src 'self'\"><title>[$env] /;s|<body>|<body><small style='position:fixed;bottom:0;left:0;background:#312050;color:white;padding:3px 8px;pointer-events:none;z-index:9999'>$env</small>|" "$dir/index.html"
+            if [ -f "$dir/ranking-dev.js" ]; then
+              sed -i "s/'bibinoculos[.]/'bibinoculos.$env./g;s/Ranking da Raquel/Ranking local · $env/g" "$dir/game.js"
+              node --check "$dir/game.js"
+              continue
+            fi
             sed -i "s/'bibinoculos[.]/'bibinoculos.$env./g;s/await fetch(/await testRanking(/g;s/Ranking da Raquel/Ranking local · $env/g;s/visíveis no ranking do jogo/salvos apenas neste navegador/g" "$dir/game.js"
             echo "const testPrefix = 'bibinoculos.$env.ranking.'" >> "$dir/game.js"
             cat >> "$dir/game.js" <<'JS'
