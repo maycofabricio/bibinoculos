@@ -36,6 +36,7 @@ jobs:
           export CHROME_BIN="$(command -v google-chrome)"
           test -x "$CHROME_BIN"
           export GAME_URL=http://127.0.0.1:8182/
+          node --test sre.test.cjs
           node servidor-dev.cjs > "$RUNNER_TEMP/http.log" 2>&1 &
           server=$!
           trap 'kill "$server"' EXIT
@@ -111,7 +112,7 @@ jobs:
         include:
           - os: ubuntu-latest
             platform: android
-          - os: macos-15
+          - os: macos-15-intel
             platform: ios
     runs-on: ${{ matrix.os }}
     timeout-minutes: 20

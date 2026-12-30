@@ -77,3 +77,11 @@ As jornadas usam um perfil descartável, bloqueiam o ranking HTTPS externo e exe
 ### Ensaio de recuperação
 
 Crie uma branch temporária a partir da versão boa. Faça uma alteração de teste, confirme que a validação acusa o defeito e execute `git revert --no-edit HEAD` nessa branch. Compare a árvore restaurada com a original, rode os testes e descarte o ambiente temporário. Em um incidente real, publique a reversão por PR, confira `version.txt` e reteste a jornada. Mantenha segredos fora do artefato do Pages. Credenciais de publicação são temporárias e restritas ao job pages.
+
+## Sprint 04 no DEV
+
+- [Painel do ranking local](https://maycofabricio.github.io/bibinoculos/dev/painel.html) e [procedimento de recuperação](OPERACAO.md)
+- [Ajuda e privacidade](https://maycofabricio.github.io/bibinoculos/dev/suporte.html)
+- [Texto, imagens e vídeo para revisão](https://maycofabricio.github.io/bibinoculos/dev/lojas.html)
+
+O laboratório SQLite guarda uma cópia temporária após gravações confirmadas. Os materiais das lojas e o painel ficam fora do pacote móvel.

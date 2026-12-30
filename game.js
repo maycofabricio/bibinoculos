@@ -370,7 +370,7 @@ async function ranking(page=1,selected=level){
   if(!total){panel.textContent='O primeiro lugar está livre! Termine as cinco fases e registre seu tempo.';return}
   const pages=Math.ceil(total/10)
   panel.innerHTML='<small>Quem termina com mais tempo fica na frente.</small><table><thead><tr><th>Posição</th><th>Nome</th><th>Saldo</th></tr></thead><tbody>'+rows.map(row=>'<tr class="'+(state.result?.id===row.id?'mine':'')+'"><td>'+row.place+'º</td><td>'+safe(row.nickname)+'</td><td>'+clock(row.seconds)+'</td></tr>').join('')+'</tbody></table>'+(pages>1?'<div class="row">'+(page>1?button('Anterior','rank-'+(page-1),'pill'):'')+page+' / '+pages+(page<pages?button('Próxima','rank-'+(page+1),'pill'):'')+'</div>':'')
- }catch{panel.innerHTML='Não foi possível carregar o ranking.'+button('Tentar novamente','ranking','pill')}
+ }catch{panel.innerHTML='O ranking está indisponível. Você pode continuar jogando.<br>'+button('Tentar novamente','rank-'+page,'pill')}
 }
 
 function win(){
@@ -393,7 +393,7 @@ function act(a){
   settings();return
  }
  if(a==='help')syncMusic()
- if(a==='help')modal('Como jogar','<p>Toque no lugar onde a Raquel está. Em cada rodada, procure a única figura que aparece nas duas lentes e toque nela em qualquer lado.</p><p>Encontre '+target()+' pares antes que o tempo acabe. O tempo que sobrar passa para a próxima fase. Cada erro custa um coração. Você começa com 3 corações. A cada fase vencida, recupera os perdidos e ganha mais um. Se perder todos, tente outra vez!</p><p>Cada fase vale uma insígnia dos sentidos. Nas quatro primeiras, você também ganha um poder para usar uma vez em uma fase seguinte.</p>',button('ENTENDI','close'),'close')
+ if(a==='help')modal('Como jogar','<p>Toque no lugar onde a Raquel está. Em cada rodada, procure a única figura que aparece nas duas lentes e toque nela em qualquer lado.</p><p>Encontre '+target()+' pares antes que o tempo acabe. O tempo que sobrar passa para a próxima fase. Cada erro custa um coração. Você começa com 3 corações. A cada fase vencida, recupera os perdidos e ganha mais um. Se perder todos, tente outra vez!</p><p>Cada fase vale uma insígnia dos sentidos. Nas quatro primeiras, você também ganha um poder para usar uma vez em uma fase seguinte.</p><p><a href="suporte.html">Suporte e privacidade</a></p>',button('ENTENDI','close'),'close')
  if(a==='home')cover()
  if(a==='map')map()
  if(a==='mission')mission()
