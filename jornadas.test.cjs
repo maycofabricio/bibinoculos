@@ -41,6 +41,7 @@ test('Partidas completas em telas de celular',async t=>{
           assert.equal(initial.goal,difficulty==='facil'?10:12)
           const seconds=(90-i*10)*(difficulty==='facil'?2:1)+bonus
           assert.ok(Math.abs(initial.ms-seconds*1000)<1500)
+          assert.ok(initial.ms<=seconds*1000)
           if(i===0){
             await action('pause')
             const paused=await read()
@@ -76,6 +77,7 @@ test('Partidas completas em telas de celular',async t=>{
           for(let j=0;j<goal;j++)await choose(true)
           if(i<4){
             const won=await read()
+            assert.ok(won.ms<=(seconds+(i===2?10:0))*1000)
             assert.equal(won.done,i+1)
             bonus=won.bonus
             assert.ok(bonus>0)

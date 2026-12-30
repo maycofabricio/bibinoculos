@@ -223,7 +223,7 @@ function resume(){
 }
 function tick(){
  const g=game;if(!g||g.phase!=='running')return false
- g.ms=Math.max(0,g.end-performance.now())
+ g.ms=Math.min(g.ms,Math.max(0,g.end-performance.now()))
  const s=Math.ceil(g.ms/1000)
  $('time').textContent=clock(s)
  $('time').className=s<=5?'danger':''
