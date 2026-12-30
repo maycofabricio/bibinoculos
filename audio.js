@@ -1,10 +1,10 @@
 'use strict'
 
-function createGameAudio({ enabled, screen, document, window }) {
+function createGameAudio({ enabled, effects=enabled, screen, document, window }) {
   let ctx
   const { Audio, AudioContext } = window
   function sound(notes,fail=false){
-   if(!enabled()||!window.AudioContext)return
+   if(!effects()||document.hidden||!window.AudioContext)return
    try{
    ctx??=new AudioContext();if(ctx.state==='suspended')ctx.resume()
    notes.forEach((hz,i)=>{
@@ -29,7 +29,7 @@ function createGameAudio({ enabled, screen, document, window }) {
   function syncMusic(){
    const active=enabled()&&!document.hidden?tracks[musicMode()]:null
    for(const [name,track] of Object.entries(tracks)){
-    if(name==='horn'&&enabled()&&!document.hidden)continue
+    if(name==='horn'&&effects()&&!document.hidden)continue
     if(track!==active){track.autoplay=false;track.pause();if(name!==musicMode())track.currentTime=0}
    }
    const retry=document.querySelector('[data-action="listen"]')
@@ -46,7 +46,7 @@ function createGameAudio({ enabled, screen, document, window }) {
    syncMusic()
   }
   function honk(){
-   if(!enabled()||!tracks.horn)return
+   if(!effects()||document.hidden||!tracks.horn)return
    tracks.horn.currentTime=0
    tracks.horn.play().catch(()=>sound([494,622]))
   }

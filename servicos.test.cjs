@@ -61,3 +61,22 @@ test('Áudio contínuo na capa e no mapa, pausa em segundo plano e respeita mudo
   audio.syncMusic()
   assert.equal(files['vitoria.mp3'].paused,true)
 })
+
+test('Atualização do app restaura preferências nativas por nível sem perder a última gravação',async()=>{
+  const {nativeStorage}=require('./progresso.js')
+  const prefix='bibinoculos.dev.'
+  const db=new Map()
+  const plugin={get:async({key})=>({value:db.get(key)??null}),set:async({key,value})=>db.set(key,value)}
+  const local={getItem:key=>key===prefix+'v1'?'{"done":1,"used":[],"bonus":40}':null,setItem(){}}
+  const storage=await nativeStorage(plugin,local,prefix)
+  const progress=createProgress(prefix,()=>storage)
+  const state=progress.load('medio')
+  assert.equal(state.done,1)
+  for(const done of [2,3])progress.save('medio',{...state,done,used:[0]})
+  await storage.flush()
+  const next=await nativeStorage(plugin,local,prefix)
+  const updated=createProgress(prefix,()=>next)
+  assert.equal(updated.load('medio').done,3)
+  assert.equal(updated.load('facil').done,0)
+  assert.deepEqual(updated.load('medio').used,[0])
+})

@@ -2,6 +2,8 @@
 
 [Jogar no GitHub Pages](https://maycofabricio.github.io/bibinoculos/)
 
+[Sprint 03 • Aplicativos, testes e guia visual](MOBILE.md)
+
 Ajude a Raquel a encontrar a figura em comum nas duas lentes. O jogo tem cinco fases, poderes, insígnias dos sentidos e um ranking por dificuldade. Funciona com mouse e toque.
 
 ## Sprint 02 • Segurança e privacidade

@@ -1,0 +1,8 @@
+{
+  "appId": "io.github.maycofabricio.bibinoculos.dev",
+  "appName": "Bibinóculos DEV",
+  "webDir": "www",
+  "backgroundColor": "#9fe3fd",
+  "ios": {"contentInset":"never"},
+  "android":{"allowMixedContent":false}
+}

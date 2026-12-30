@@ -1,6 +1,6 @@
 'use strict'
 const $=id=>document.getElementById(id), screenEl=$('screen'), popup=$('popup')
-const titles=['Casa da vovó Leni','Sesc arsenal','Orla do Porto','Feirinha do Coophema','Shopping']
+const titles=['Casa da vovó Leni','Sesc Arsenal','Orla do Porto','Feirinha do Coophema','Shopping']
 // Os mesmos desenhos aparecem no mapa e na apresentação da missão.
 const landmarks=[
  // Casa com telhado de telha, chaminé e coração
@@ -52,7 +52,18 @@ const landmarks=[
 const landmark=(i,cls='')=>'<img class="'+cls+'" src="'+landmarks[i]+'" alt="'+titles[i]+'"'+(i>=state.done?' style="filter:brightness(0)"':'')+'>'
 const levels={facil:'Fácil',medio:'Médio',dificil:'Difícil'}
 const storagePrefix='bibinoculos.'
-const progress=createProgress(storagePrefix)
+const store=()=>window.devStorage||window.localStorage
+const progress=createProgress(storagePrefix,store)
+const options={music:true,effects:true,reduce:matchMedia('(prefers-reduced-motion: reduce)').matches}
+try{
+ const saved=JSON.parse(store().getItem(storagePrefix+'options'))
+ for(const key of Object.keys(options))if(typeof saved?.[key]==='boolean')options[key]=saved[key]
+}catch{}
+document.documentElement.classList.toggle('reduce',options.reduce)
+let inactive=false,interruptPending=false
+function motion(html){
+ return options.reduce?html.replace(/src="(?:bibi-loop|pulo|choro)\.webp"/g,'src="bibi.svg"'):html
+}
 // Descarta apelidos livres da simulação anterior apenas no ambiente DEV.
 if(storagePrefix==='bibinoculos' + '.dev.'){
  try {for(const id of RankingDev.levels) localStorage.removeItem(storagePrefix+'ranking.'+id)} catch {}
@@ -116,27 +127,44 @@ const power=i=>img(asset[symbols[i]])+powers[i]
 let state,mode='',game,cancelAction,delay
 function loadLevel(id){
  if(!Object.hasOwn(levels,id))return
- const audio=state?.audio??true
  level=id
  state=progress.load(id)
- state.audio=audio
 }
 loadLevel(level)
 function save(){return progress.save(level,state)}
 const {sound,syncMusic,unlockMusic,honk}=createGameAudio({
- enabled:()=>state.audio,screen:()=>mode,document,window
+ enabled:()=>options.music&&!inactive,effects:()=>options.effects&&!inactive,screen:()=>mode,document,window
 })
 document.addEventListener('pointerdown',unlockMusic,true)
 document.addEventListener('touchend',unlockMusic,{capture:true,passive:true})
 document.addEventListener('keydown',unlockMusic,true)
-function audioButton(){return button(icon(state.audio?'on':'off'),'sound','round',state.audio?'Desligar som':'Ligar som')}
+function audioButton(){return button(icon(options.music||options.effects?'on':'off'),'sound','round','Som e movimento')}
+function settings(){
+ const controls=[['music','Música'],['effects','Efeitos sonoros'],['reduce','Reduzir movimento']]
+ modal('Som e movimento','<div class="settings">'+controls.map(([k,label])=>
+ '<label>'+label+'<input type="checkbox" data-option="'+k+'" '+(options[k]?'checked':'')+'></label>').join('')+'</div>',
+ button('PRONTO',game?.phase==='paused'?'resume':'close'),game?.phase==='paused'?'resume':'close')
+}
+popup.addEventListener('change',e=>{
+ const name=e.target.dataset.option
+ if(!Object.hasOwn(options,name))return
+ options[name]=e.target.checked
+ try{store().setItem(storagePrefix+'options',JSON.stringify(options))}catch{}
+ document.documentElement.classList.toggle('reduce',options.reduce)
+ const hero=document.querySelector('.cover .bibi,.win .jump')
+ if(hero)hero.src=options.reduce?'bibi.svg':mode==='win'?'pulo.webp':'bibi-loop.webp'
+ const ctrl=document.querySelector('[data-action="sound"]')
+ if(ctrl)ctrl.outerHTML=audioButton()
+ syncMusic()
+ if(name==='effects'&&options.effects)sound([550])
+})
 const trophy=()=>button(img(asset[11])+'<span>Ranking</span>','ranking','pill trophy','Ranking')
 const nav=()=>'<button hidden class="listen pill" data-action="listen">♫ Ouvir música</button><nav>'+trophy()+audioButton()+button('?','help','round','Como jogar')+'</nav>'
 function show(type,html){
- clearTimeout(delay);game=null;mode=type;screenEl.className=type;screenEl.innerHTML=html;window.scrollTo(0,0);syncMusic()
+ clearTimeout(delay);game=null;mode=type;screenEl.className=type;screenEl.innerHTML=motion(html);window.scrollTo(0,0);syncMusic()
 }
 function modal(title,body,buttons,cancel=''){
- cancelAction=cancel;popup.innerHTML='<h2 id="heading">'+title+'</h2>'+body+buttons
+ cancelAction=cancel;popup.innerHTML='<h2 id="heading">'+title+'</h2>'+motion(body)+buttons
  if(!popup.open)popup.showModal()
 }
 popup.oncancel=e=>{e.preventDefault();if(cancelAction)act(cancelAction)}
@@ -186,6 +214,7 @@ function mission(){
  modal(titles[i],landmark(i,'big')+'<p>'+levels[level]+' · Fase '+(i+1)+' de 5</p><p><b>'+senses[i]+'</b> · '+clues[i]+'</p>'+timeAward(i)+'<p>Encontre '+target()+' pares em '+clock(totalTime(i))+'. Toque na figura em comum em qualquer uma das lentes. Você tem '+heartsFor(i)+' corações.</p>',button('COMEÇAR','start')+button('Voltar ao mapa','map','secondary'),'map')
 }
 function start(){
+ interruptPending=false
  const i=state.done
  if(i>=5)return win()
  show('game','<div class="bar"><div class="row">'+button(icon('pause'),'pause','round','Pausar')+'<h2>'+titles[i]+'</h2></div><div class="row">'+audioButton()+'<div class="hearts pill" id="hearts"></div></div></div><div class="stats pill">'+img(asset[10])+'<span id="time"></span><b></b>'+img(asset[12])+'<span id="score"></span></div><div class="board" id="board"></div><div class="actions" id="powers"></div>')
@@ -219,7 +248,7 @@ function draw(){
 }
 function resume(){
  $('board').className='board';game.phase='running';game.end=performance.now()+game.ms;tick()
- if(document.hidden)pause()
+ if(document.hidden||inactive||interruptPending){interruptPending=false;pause()}
 }
 function tick(){
  const g=game;if(!g||g.phase!=='running')return false
@@ -243,7 +272,7 @@ function choose(el){
  g.phase='feedback';sound([660,880,1100])
  document.querySelectorAll('[data-id="'+g.answers[g.score]+'"]').forEach(b=>b.classList.add('good'))
  g.score++;hud()
- const words=['Muito bem!','LACROU','Incrível!','VAI TOMANDO!','Boa!','DIVA DAS IMAGENS','Mandou bem!','ARRASOU!','Isso aí!','Arrasou!']
+ const words=['Muito bem!','Lacrou!','Incrível!','Achou!','Boa!','Que olhar atento!','Mandou bem!','Sensacional!','Isso aí!','Arrasou!']
  const cheer=document.createElement('div');cheer.className='cheer';cheer.textContent=words[(g.score-1+g.i*2)%words.length];screenEl.append(cheer)
  delay=setTimeout(()=>{cheer.remove();if(g.score>=g.goal)finish(true);else draw()},400)
 }
@@ -289,6 +318,7 @@ function finish(won,reason){
  modal('Fase concluída!', '<div class="celebrate">'+jump+timeAward(state.done)+'<p>'+titles[state.done]+' começa com <b>'+clock(totalTime(state.done))+'</b> e '+heartsFor(state.done)+' corações.</p>'+rewards(g.i)+'</div>',button('VOLTAR AO MAPA','map'),'map')
 }
 function confetti(){
+ if(options.reduce)return ''
  const colors=['#ff497b','#ffcd26','#02c3a3','#a446ff','#298aff','#fff']
  return '<div class="rain" aria-hidden="true">'+Array.from({length:136},(_,i)=>
   '<i style="left:'+Math.random()*100+'%;background:'+colors[i%6]+';--drift:'+(Math.random()*32-16)+'vw;animation-duration:'+(2.3+Math.random()*2.2)+'s;animation-delay:'+(Math.random()*3.6-.7)+'s"></i>'
@@ -357,7 +387,11 @@ function act(a){
  if(a.startsWith('rank-'))return ranking(Number(a.slice(5)),rankingLevel)
  if(a==='listen'){syncMusic();return}
  if(a==='play'){honk();map();return}
- if(a==='sound'){state.audio=!state.audio;document.querySelector('[data-action="sound"]').outerHTML=audioButton();syncMusic();sound([650]);return}
+ if(a==='sound'){
+  if(game?.phase==='feedback')return
+  if(game?.phase==='running'){pause();if(game.phase!=='paused')return}
+  settings();return
+ }
  if(a==='help')syncMusic()
  if(a==='help')modal('Como jogar','<p>Toque no lugar onde a Raquel está. Em cada rodada, procure a única figura que aparece nas duas lentes e toque nela em qualquer lado.</p><p>Encontre '+target()+' pares antes que o tempo acabe. O tempo que sobrar passa para a próxima fase. Cada erro custa um coração. Você começa com 3 corações. A cada fase vencida, recupera os perdidos e ganha mais um. Se perder todos, tente outra vez!</p><p>Cada fase vale uma insígnia dos sentidos. Nas quatro primeiras, você também ganha um poder para usar uma vez em uma fase seguinte.</p>',button('ENTENDI','close'),'close')
  if(a==='home')cover()
@@ -378,7 +412,30 @@ document.addEventListener('click',e=>{
  if(!b.dataset.action&&b.dataset.id===undefined)return
  if(b.dataset.id!==undefined)choose(b);else if(b.dataset.action)act(b.dataset.action)
 })
-document.addEventListener('visibilitychange',()=>{syncMusic();if(document.hidden&&game?.phase==='running')pause()})
+function interrupt(){
+ if(game?.phase==='running')pause()
+ else if(game?.phase==='feedback')interruptPending=true
+}
+function activity(active){
+ inactive=!active
+ if(inactive)interrupt()
+ syncMusic()
+}
+document.addEventListener('visibilitychange',()=>activity(!document.hidden))
+window.addEventListener('pagehide',()=>activity(false))
+window.addEventListener('pageshow',()=>activity(!document.hidden))
+window.addEventListener('blur',interrupt)
+matchMedia('(orientation: portrait)').addEventListener('change',interrupt)
+if(window.capacitorApp){
+ const app=window.capacitorApp.App
+ app.addListener('appStateChange',e=>activity(e.isActive))
+ app.addListener('backButton',()=>{
+  if(popup.open){if(cancelAction)act(cancelAction);return}
+  if(mode==='game')interrupt()
+  else if(mode==='map'||mode==='win')cover()
+  else app.minimizeApp()
+ })
+}
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!popup.open&&game?.phase==='running')pause()})
 setInterval(tick,50)
 cover()

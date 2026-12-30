@@ -1,0 +1,11 @@
+{
+  "name":"bibinoculos-dev",
+  "version":"1.0.0-dev.3",
+  "private":true,
+  "scripts":{"mobile":"node mobile.cjs","test":"node --test lentes.test.cjs servicos.test.cjs seguranca.test.cjs"},
+  "dependencies":{
+    "@capacitor/core":"8.7.2","@capacitor/android":"8.7.2","@capacitor/ios":"8.7.2",
+    "@capacitor/app":"8.1.3","@capacitor/preferences":"8.0.2"
+  },
+  "devDependencies":{"@capacitor/cli":"8.7.2","sharp":"0.34.5"}
+}
