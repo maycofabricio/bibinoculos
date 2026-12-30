@@ -48,3 +48,20 @@ O jogo publicado consulta a API em https://bibinoculos.sablepeach512.chatgpt.sit
 ## Créditos
 
 Ícones Microsoft Fluent Emoji sob licença MIT (LICENSE). Fonte Fredoka sob SIL Open Font License (OFL.txt).
+
+### Serviços e testes de jornada
+
+O módulo `progresso.js` recebe o prefixo definido na inicialização de `game.js` e um provedor opcional de armazenamento. As operações `current`, `load` e `save` preservam as chaves v1 por dificuldade. Se o navegador bloquear o armazenamento, o jogo mantém a sessão em memória até fechar ou recarregar a página. O módulo `audio.js` recebe o estado de som, tela e navegador e controla as faixas e efeitos existentes.
+
+Para validar os serviços, execute `node --test servicos.test.cjs`. Para testar jornadas em uma cópia local com o servidor acima em execução, use Node 22 e Chrome instalado. Ajuste CHROME_BIN para o executável do seu sistema.
+
+```sh
+npm install --prefix ../bibi-tools --no-save --ignore-scripts playwright@1.56.1
+NODE_PATH="$PWD/../bibi-tools/node_modules" CHROME_BIN=/usr/bin/google-chrome GAME_URL=http://127.0.0.1:8080/ node --test jornadas.test.cjs
+```
+
+As jornadas usam um perfil descartável, bloqueiam chamadas do ranking e simulam o relógio. São seis combinações de dificuldade e orientação. O teste toca os controles e dispara cliques nos itens identificados pelas lentes. A validação física de toque e desempenho segue necessária.
+
+### Ensaio de recuperação
+
+Crie uma branch temporária a partir da versão boa. Faça uma alteração de teste, confirme que a validação acusa o defeito e execute `git revert --no-edit HEAD` nessa branch. Compare a árvore restaurada com a original, rode os testes e descarte o ambiente temporário. Em um incidente real, publique a reversão por PR, confira `version.txt` e reteste a jornada. Mantenha segredos fora do artefato do Pages. Credenciais de publicação são temporárias e restritas ao job pages.
