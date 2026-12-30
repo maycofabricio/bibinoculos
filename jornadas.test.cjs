@@ -14,7 +14,7 @@ test('Partidas completas em telas de celular',async t=>{
         page.setDefaultTimeout(6000)
         const errors=[]
         page.on('pageerror',e=>errors.push(e.message))
-        await page.route('**/api/ranking**',route=>route.abort())
+        await page.route('https://**/api/ranking**',route=>route.abort())
         await page.clock.install()
         await page.goto(url,{waitUntil:'domcontentloaded'})
         const action=name=>page.locator('[data-action="'+name+'"]').first().tap()
@@ -41,6 +41,7 @@ test('Partidas completas em telas de celular',async t=>{
           assert.equal(initial.goal,difficulty==='facil'?10:12)
           const seconds=(90-i*10)*(difficulty==='facil'?2:1)+bonus
           assert.ok(Math.abs(initial.ms-seconds*1000)<1500)
+          assert.ok(initial.ms<=seconds*1000)
           if(i===0){
             await action('pause')
             const paused=await read()
@@ -76,6 +77,7 @@ test('Partidas completas em telas de celular',async t=>{
           for(let j=0;j<goal;j++)await choose(true)
           if(i<4){
             const won=await read()
+            assert.ok(won.ms<=(seconds+(i===2?10:0))*1000)
             assert.equal(won.done,i+1)
             bonus=won.bonus
             assert.ok(bonus>0)
@@ -89,6 +91,12 @@ test('Partidas completas em telas de celular',async t=>{
         }
         assert.equal(await page.evaluate(()=>mode),'win')
         assert.equal(await page.evaluate(()=>state.done),5)
+        const data=await page.evaluate(()=>({name:RankingDev.names[0],...state.result,stages:state.stages}))
+        assert.ok(require('./ranking-dev.js').valid(difficulty,data))
+        await page.locator('#nick').selectOption(data.name)
+        await page.locator('#entry button').tap()
+        await page.waitForFunction(()=>state.result.id && document.querySelector('#ranking table'))
+        assert.equal(await page.locator('#ranking tbody tr.mine td').nth(1).textContent(),data.name)
         assert.deepEqual(errors,[])
       })
     }

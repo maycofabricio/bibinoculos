@@ -20,7 +20,7 @@ function createProgress(prefix, storage = () => window.localStorage) {
     const used = [...new Set(saved.used.filter(n =>
       Number.isInteger(n) && n >= 0 && n < Math.min(done, 4)))]
     const validBonus = done > 0 && done < 5 && Number.isSafeInteger(bonus) && bonus > 0
-    return { done, used, bonus: validBonus ? bonus : 0, result: done === 5 ? result : undefined }
+    return { done, used, stages: Array.isArray(saved.stages)?saved.stages:[], bonus: validBonus ? bonus : 0, result: done === 5 ? result : undefined }
   }
   return {
     current(levels) {
@@ -33,9 +33,9 @@ function createProgress(prefix, storage = () => window.localStorage) {
       return sessions.get(id)
     },
     save(id, state) {
-      const { done, used, bonus, result } = state
+      const { done, used, bonus, result, stages } = state
       sessions.set(id, state)
-      return write(key(id), JSON.stringify({ done, used, bonus, result }))
+      return write(key(id), JSON.stringify({ done, used, bonus, result, stages }))
     }
   }
 }

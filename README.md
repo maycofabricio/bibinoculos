@@ -4,13 +4,23 @@
 
 Ajude a Raquel a encontrar a figura em comum nas duas lentes. O jogo tem cinco fases, poderes, insígnias dos sentidos e um ranking por dificuldade. Funciona com mouse e toque.
 
+## Sprint 02 • Segurança e privacidade
+
+[Épico 04](https://github.com/maycofabricio/bibinoculos/issues/4) · [Inventário e decisões pendentes](PRIVACIDADE.md)
+
+Para testar a API com Node 24, execute `node servidor-dev.cjs` e abra http://127.0.0.1:8182/. Cada inicialização cria um SQLite vazio em memória. Para o modo estático use a porta 8080. Em ambos, escolha um apelido sugerido após a quinta fase. Vitórias anteriores sem o histórico necessário continuam acessíveis, mas exigem nova aventura para entrar no ranking de testes.
+
+Execute `node --test lentes.test.cjs servicos.test.cjs seguranca.test.cjs`. Para as jornadas com o servidor ativo, use `GAME_URL=http://127.0.0.1:8182/ CHROME_BIN=/usr/bin/chromium node --test jornadas.test.cjs` com Playwright instalado. Reinicie o servidor entre suítes para isolar dados e limites.
+
+Não promova este cliente de ensaio diretamente para produção. O serviço público ainda precisa de integração e validação próprias.
+
 ## Sprint 01 • Fundação
 
 [Quadro da release](https://github.com/users/maycofabricio/projects/1) · [Sprint 01](https://github.com/maycofabricio/bibinoculos/milestone/1)
 
 ### Como executar
 
-Use Python 3 e Node.js 22 ou 24. Na raiz do repositório, rode `python3 -m http.server 8080 --bind 127.0.0.1` e abra http://127.0.0.1:8080. Não há pacotes para instalar. A cópia local sem transformação usa a API pública. Evite registrar pontuações de teste por ela.
+Use Python 3 e Node.js 22 ou 24. Na raiz do repositório, rode `python3 -m http.server 8080 --bind 127.0.0.1` e abra http://127.0.0.1:8080. Não há pacotes para instalar. A cópia local usa apenas o simulador do navegador nessa porta.
 
 ### Como validar
 
@@ -43,7 +53,7 @@ Faça PR para dev e verifique os testes, o SHA no site e uma partida. Após apro
 
 ## Ranking
 
-O jogo publicado consulta a API em https://bibinoculos.sablepeach512.chatgpt.site/api/ranking. O GitHub Pages serve a interface. O ranking usa um Cloudflare Worker com banco D1. O arquivo `worker.js` e as migrações SQL documentam o servidor e não contêm dados de jogadores. Para hospedar outra instância, crie um banco D1, aplique os arquivos SQL em ordem, associe o banco ao Worker como DB e ajuste o endereço da API e a origem autorizada. A API valida os limites de tempo, mas depende do saldo informado pelo navegador.
+A versão de produção anterior à Sprint 02 consulta a API em https://bibinoculos.sablepeach512.chatgpt.site/api/ranking. O GitHub Pages serve a interface. O ranking usa um Cloudflare Worker com banco D1. O arquivo `worker.js` e as migrações SQL documentam o servidor e não contêm dados de jogadores. Para hospedar outra instância, crie um banco D1, aplique os arquivos SQL em ordem, associe o banco ao Worker como DB e ajuste o endereço da API e a origem autorizada. A API valida os limites de tempo, mas depende do saldo informado pelo navegador.
 
 ## Créditos
 
@@ -60,7 +70,7 @@ npm install --prefix ../bibi-tools --no-save --ignore-scripts playwright@1.56.1
 NODE_PATH="$PWD/../bibi-tools/node_modules" CHROME_BIN=/usr/bin/google-chrome GAME_URL=http://127.0.0.1:8080/ node --test jornadas.test.cjs
 ```
 
-As jornadas usam um perfil descartável, bloqueiam chamadas do ranking e simulam o relógio. São seis combinações de dificuldade e orientação. O teste toca os controles e dispara cliques nos itens identificados pelas lentes. A validação física de toque e desempenho segue necessária.
+As jornadas usam um perfil descartável, bloqueiam o ranking HTTPS externo e exercitam o ranking de ensaio e simulam o relógio. São seis combinações de dificuldade e orientação. O teste toca os controles e dispara cliques nos itens identificados pelas lentes. A validação física de toque e desempenho segue necessária.
 
 ### Ensaio de recuperação
 
