@@ -31,6 +31,9 @@ test('Partidas completas em telas de celular',async t=>{
         }
         await action('level-'+difficulty)
         await action('sound')
+        await page.locator('[data-option=music]').uncheck()
+        await page.locator('[data-option=effects]').uncheck()
+        await action('close')
         await action('play')
         let bonus=0
         for(let i=0;i<5;i++){
