@@ -25,7 +25,21 @@ jobs:
         run: |
           node --check game.js
           node --check lentes.js
-          node --test lentes.test.cjs
+          node --check audio.js
+          node --check progresso.js
+          node --test lentes.test.cjs servicos.test.cjs
+      - name: Validar jornadas em retrato e paisagem
+        run: |
+          set -euo pipefail
+          npm install --prefix "$RUNNER_TEMP/bibi" --no-save --ignore-scripts playwright@1.56.1
+          export NODE_PATH="$RUNNER_TEMP/bibi/node_modules"
+          export CHROME_BIN="$(command -v google-chrome)"
+          test -x "$CHROME_BIN"
+          python3 -m http.server 8181 --bind 127.0.0.1 > "$RUNNER_TEMP/http.log" 2>&1 &
+          server=$!
+          trap 'kill "$server"' EXIT
+          curl --retry 5 --retry-connrefused -fsS http://127.0.0.1:8181/ -o /dev/null
+          node --test jornadas.test.cjs
   pages:
     needs: qualidade
     if: github.event_name != 'pull_request' && contains(fromJSON('["dev","hml","main"]'), github.ref_name)

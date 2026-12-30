@@ -51,8 +51,8 @@ const landmarks=[
 ].map(body=>'data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" stroke="#482944" stroke-width="3.7" stroke-linejoin="round" stroke-linecap="round">'+body+'</svg>'))
 const landmark=(i,cls='')=>'<img class="'+cls+'" src="'+landmarks[i]+'" alt="'+titles[i]+'"'+(i>=state.done?' style="filter:brightness(0)"':'')+'>'
 const levels={facil:'Fácil',medio:'Médio',dificil:'Difícil'}
-let level='medio'
-try{const current=localStorage.getItem('bibinoculos.level');if(Object.hasOwn(levels,current))level=current}catch{}
+const progress=createProgress('bibinoculos.')
+let level=progress.current(levels)
 const target=()=>level==='facil'?10:12
 const baseTime=i=>(90-i*10)*(level==='facil'?2:1)
 const spinSeconds=[60,40,28,20,14]
@@ -108,76 +108,22 @@ const badgeArt=[
 const medal=i=>'<span class="medal '+(i>=state.done?'empty':'')+'" title="'+badges[i]+' · '+senses[i]+'"><img src="'+badgeArt[i]+'" alt="'+badges[i]+'"></span>'
 const collection=()=>'<div class="collection" role="group" aria-labelledby="gift-title"><h3 id="gift-title">Presentes que Raquel já ganhou</h3>'+badges.map((name,i)=>'<div class="sense">'+medal(i)+'<span>'+name+'</span></div>').join('')+'</div>'
 const power=i=>img(asset[symbols[i]])+powers[i]
-let key,state,mode='',game,ctx,cancelAction,delay
-const sessions={}
+let state,mode='',game,cancelAction,delay
 function loadLevel(id){
  if(!Object.hasOwn(levels,id))return
  const audio=state?.audio??true
  level=id
- key='bibinoculos.v1'+(id==='medio'?'':'.'+id)
- if(!sessions[id]){
-  sessions[id]={done:0,used:[],bonus:0}
-  try{
-   const saved=JSON.parse(localStorage.getItem(key))
-   if(saved&&Number.isInteger(saved.done)&&saved.done>=0&&saved.done<=5&&Array.isArray(saved.used))
-    sessions[id]={...saved,bonus:saved.done>0&&saved.done<5&&Number.isSafeInteger(saved.bonus)&&saved.bonus>0?saved.bonus:0}
-  }catch{}
- }
- state=sessions[id];state.audio=audio
- try{localStorage.setItem('bibinoculos.level',level)}catch{}
+ state=progress.load(id)
+ state.audio=audio
 }
 loadLevel(level)
-function save(){try{localStorage.setItem(key,JSON.stringify({done:state.done,used:state.used,bonus:state.bonus,result:state.result}))}catch{}}
-function sound(notes,fail=false){
- if(!state.audio||!window.AudioContext)return
- try{
- ctx??=new AudioContext();if(ctx.state==='suspended')ctx.resume()
- notes.forEach((hz,i)=>{
- const osc=ctx.createOscillator(),vol=ctx.createGain(),t=ctx.currentTime+i*.095
- osc.type=fail?'triangle':'sine';osc.frequency.value=hz
- vol.gain.setValueAtTime(.001,t);vol.gain.exponentialRampToValueAtTime(.17,t+.012);vol.gain.exponentialRampToValueAtTime(.001,t+.24)
- osc.connect(vol).connect(ctx.destination);osc.start(t);osc.stop(t+.26)
- })
- }catch{}
-}
-const tracks={}
-if(typeof Audio!=='undefined'){
- for(const [name,file] of Object.entries({map:'mapa',horn:'bibi',win:'vitoria'})){
-  const track=tracks[name]=new Audio(file+'.mp3')
-  track.preload=name==='map'?'auto':'metadata'
-  track.loop=name==='map'
-  track.autoplay=name==='map'&&state.audio&&!document.hidden
-  track.volume=name==='horn'?.7:.46
- }
-}
-function musicMode(){return mode==='cover'?'map':mode}
-function syncMusic(){
- const active=state.audio&&!document.hidden?tracks[musicMode()]:null
- for(const [name,track] of Object.entries(tracks)){
-  if(name==='horn'&&state.audio&&!document.hidden)continue
-  if(track!==active){track.autoplay=false;track.pause();if(name!==musicMode())track.currentTime=0}
- }
- const retry=document.querySelector('[data-action="listen"]')
- if(retry)retry.hidden=true
- if(active&&active.paused&&!active.ended){
-  active.play().catch(err=>{
-   if(mode==='win'&&active===tracks.win&&err.name==='NotAllowedError')sound([523,659,784,1047,784,1047,1319,1568])
-   if(err.name==='NotAllowedError'&&active===tracks[musicMode()]&&state.audio&&retry)retry.hidden=false
-  })
- }
-}
-function unlockMusic(e){
- if(!state.audio||!tracks[musicMode()]?.paused||e.target?.closest?.('[data-action="sound"]'))return
- syncMusic()
-}
+function save(){return progress.save(level,state)}
+const {sound,syncMusic,unlockMusic,honk}=createGameAudio({
+ enabled:()=>state.audio,screen:()=>mode,document,window
+})
 document.addEventListener('pointerdown',unlockMusic,true)
 document.addEventListener('touchend',unlockMusic,{capture:true,passive:true})
 document.addEventListener('keydown',unlockMusic,true)
-function honk(){
- if(!state.audio||!tracks.horn)return
- tracks.horn.currentTime=0
- tracks.horn.play().catch(()=>sound([494,622]))
-}
 function audioButton(){return button(icon(state.audio?'on':'off'),'sound','round',state.audio?'Desligar som':'Ligar som')}
 const trophy=()=>button(img(asset[11])+'<span>Ranking</span>','ranking','pill trophy','Ranking')
 const nav=()=>'<button hidden class="listen pill" data-action="listen">♫ Ouvir música</button><nav>'+trophy()+audioButton()+button('?','help','round','Como jogar')+'</nav>'
