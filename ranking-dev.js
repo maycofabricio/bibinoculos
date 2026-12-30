@@ -69,13 +69,28 @@ const RankingDev = (() => {
   const server = typeof location!=='undefined' && location.hostname==='127.0.0.1' && location.port==='8182'
   const notice = server ? 'Ranking de teste em memória até encerrar o servidor.' :
     'Apelido e tempo visíveis neste navegador por até 24 h. Limpe os dados do site para apagar antes.'
-  async function request(level,page=1,data) {
+  async function send(level,page=1,data) {
     if (!levels.includes(level)) throw Error('Nível inválido')
     if (server) {
-      return fetch('/api/ranking?level='+level+'&page='+page,data?
-        {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)}:{cache:'no-store'})
+      const config=data?
+        {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)}:{cache:'no-store'}
+      const controller=new AbortController()
+      const timer=setTimeout(()=>controller.abort(),4000)
+      try{
+        const response=await fetch('/api/ranking?level='+level+'&page='+page,{...config,signal:controller.signal})
+        return Response.json(await response.json(),{status:response.status})
+      }finally{clearTimeout(timer)}
     }
     return local(level,page,data)
+  }
+  async function request(...args){
+    const started=performance.now()
+    let status=0
+    try{
+      const response=await send(...args)
+      status=response.status
+      return response
+    }finally{globalThis.sre?.record(status,performance.now()-started)}
   }
   return {names,levels,valid,request,notice}
 })()

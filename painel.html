@@ -1,0 +1,43 @@
+<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><link rel="stylesheet" href="apoio.css">
+<title>Saúde do ranking · Bibinóculos da Raquel!</title><main>
+<header><img src="bibi.svg" alt=""><div><strong>Bibinóculos da Raquel! · DEV</strong><h1>Saúde do ranking</h1></div></header>
+<p id="source"></p>
+<div class="grid"><article>Disponibilidade<b id="av">—</b></article><article>Latência p95<b id="lat">—</b></article><article>Falhas / total<b id="ratio">—</b></article><article>Limites HTTP 429<b id="limit">—</b></article></div>
+<section><h2>Diagnóstico</h2><output id="status" aria-live="polite"></output>
+<div id="bars" aria-hidden="true"></div><p id="detail"></p>
+<small>Até 100 eventos nas últimas 24 h, do mais antigo ao mais recente. Falha de serviço inclui erros de rede e respostas 5xx. Recusas 4xx contam como serviço disponível.</small><p></p>
+<button id="probe">Testar ranking</button><button id="refresh">Atualizar</button></section>
+<section><h2>Ensaio de recuperação</h2><p id="trial">Carregando evidência…</p>
+<small>Simulação isolada com SQLite e um resultado sintético. O teste confirmou alerta de falha HTTP 503 e um acerto durante a queda. Estes tempos não medem a produção.</small></section>
+<a class="btn" href="index.html">Jogar</a> <a href="suporte.html">Suporte e privacidade</a>
+</main>
+<script src="metricas.js"></script><script src="ranking-dev.js"></script>
+<script>
+const storagePrefix='bibinoculos.dev.'
+const lab=location.hostname==='127.0.0.1'&&location.port==='8182'
+const el=id=>document.getElementById(id)
+el('source').textContent=lab?'API local de ensaio · 127.0.0.1':'Este navegador · ranking local do DEV'
+async function update(probe=false){
+ try{
+  if(probe)await RankingDev.request('medio')
+  const r=lab?await (await fetch('/api/metricas',{cache:'no-store'})).json():sre.report()
+  el('av').textContent=r.n?r.availability.toLocaleString('pt-BR',{maximumFractionDigits:1})+'%':'—'
+  el('lat').textContent=r.n?r.p95+' ms':'—'
+  el('ratio').textContent=r.failures+' / '+r.n
+  el('limit').textContent=r.throttled
+  el('status').textContent=r.alerts.length?'Atenção • '+r.alerts.join(' • '):r.n?'Sem alertas na janela':'Sem consultas. Teste o ranking para começar.'
+  el('bars').replaceChildren(...r.samples.map(code=>{
+   const bar=document.createElement('i')
+   bar.style.background=['#00826e','#c92850','#e57900','#7132bb','#526ba2'][code]
+   return bar
+  }))
+  el('detail').textContent=['Sucesso','Falha','Limite',lab?'Cliente (fora da API)':'Erro no cliente','Recusa'].map((name,i)=>name+' '+r.samples.filter(c=>c===i).length).join(' · ')
+ }catch{el('status').textContent='Consulta indisponível. Confira o armazenamento ou a conexão e tente novamente.'}
+}
+el('probe').onclick=()=>update(true)
+el('refresh').onclick=()=>location.reload()
+update()
+fetch('ensaio.json').then(res=>res.json()).then(r=>{
+ el('trial').textContent=new Date(r.date).toLocaleDateString('pt-BR')+' · RTO de '+r.rtoMs+' ms · RPO de '+r.lost+' gravações perdidas · '+r.recovered+' resultado recuperado.'
+}).catch(()=>el('trial').textContent='Evidência indisponível.')
+</script></html>

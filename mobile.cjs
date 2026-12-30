@@ -8,7 +8,7 @@ const platforms=process.argv.slice(2)
 if(!platforms.length || platforms.some(x=>!['android','ios'].includes(x)))
   throw Error('Use npm run mobile -- android ou npm run mobile -- ios')
 const cap=(...args)=>execFileSync(process.execPath,['node_modules/@capacitor/cli/bin/capacitor',...args],{stdio:'inherit'})
-const files=['game.css','game.js','audio.js','lentes.js','progresso.js','ranking-dev.js','groups.js',
+const files=['metricas.js','suporte.html','apoio.css','game.css','game.js','audio.js','lentes.js','progresso.js','ranking-dev.js','groups.js',
  'bibi.svg','meadow.svg','face.svg','bibi-loop.webp','choro.webp','pulo.webp','font.ttf',
  'bibi.mp3','mapa.mp3','vitoria.mp3','LICENSE','OFL.txt',...Array.from({length:6},(_,i)=>'figuras-'+(i+1)+'.js')]
 const read=f=>fs.readFileSync(f,'utf8')
